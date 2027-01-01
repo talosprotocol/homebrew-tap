@@ -11,12 +11,15 @@ class TalosGateway < Formula
 
   def install
     virtualenv_create(libexec, "python3.12")
-    system libexec/"bin/pip", "install", "git+https://github.com/talosprotocol/talos-contracts.git#subdirectory=python"
+    system libexec/"bin/pip", "install", "git+https://github.com/talosprotocol/talos-contracts.git@c5f90430da9e2356a1a3d0c78031ff0e885d1cbd#subdirectory=python"
     system libexec/"bin/pip", "install", "-v", buildpath
     bin.install_symlink libexec/"bin/talos-gateway"
   end
 
   test do
     assert_match "Usage:", shell_output("#{bin}/talos-gateway --help")
+    py_check = "import importlib.metadata; print(importlib.metadata.version('talos-contracts'))"
+    output = shell_output("#{libexec}/bin/python -c \"#{py_check}\"")
+    assert_equal "1.2.0", output.strip
   end
 end

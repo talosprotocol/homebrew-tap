@@ -11,8 +11,8 @@ class TalosUcp < Formula
 
   def install
     virtualenv_create(libexec, "python3.12")
-    system libexec/"bin/pip", "install", "git+https://github.com/talosprotocol/talos-contracts.git#subdirectory=python"
-    system libexec/"bin/pip", "install", "mcp<2"
+    system libexec/"bin/pip", "install", "git+https://github.com/talosprotocol/talos-contracts.git@c5f90430da9e2356a1a3d0c78031ff0e885d1cbd#subdirectory=python"
+    system libexec/"bin/pip", "install", "mcp==1.26.0"
     system libexec/"bin/pip", "install", "-v", buildpath
     bin.install_symlink libexec/"bin/talos-ucp"
   end
@@ -22,5 +22,11 @@ class TalosUcp < Formula
     py_check = "import talos_ucp_connector; print(talos_ucp_connector.__name__)"
     output = shell_output("#{libexec}/bin/python -c \"#{py_check}\"")
     assert_equal "talos_ucp_connector", output.strip
+    py_check = "import importlib.metadata; print(importlib.metadata.version('talos-contracts'))"
+    output = shell_output("#{libexec}/bin/python -c \"#{py_check}\"")
+    assert_equal "1.2.0", output.strip
+    py_check = "import importlib.metadata; print(importlib.metadata.version('mcp'))"
+    output = shell_output("#{libexec}/bin/python -c \"#{py_check}\"")
+    assert_equal "1.26.0", output.strip
   end
 end
